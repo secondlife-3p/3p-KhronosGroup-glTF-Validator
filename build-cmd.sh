@@ -82,9 +82,12 @@ esac
 # GitHub) full commit SHAs, so a shallow fetch is all we need.
 if [ ! -d "$GLTF_VALIDATOR_DIR/.git" ] ; then
     rm -rf "$GLTF_VALIDATOR_DIR"
-    git init -q "$GLTF_VALIDATOR_DIR"
+    mkdir -p "$GLTF_VALIDATOR_DIR"
 fi
 pushd "$GLTF_VALIDATOR_DIR"
+if [ ! -d .git ] ; then
+    git init -q
+fi
 git remote remove origin 2>/dev/null || true
 git remote add origin "$GLTF_VALIDATOR_REPO"
 git fetch --depth 1 origin "$GLTF_VALIDATOR_REF"
