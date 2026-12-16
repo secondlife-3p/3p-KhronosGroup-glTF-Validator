@@ -6,12 +6,18 @@ on:
       gltf_validator_ref:
         description: 'KhronosGroup/glTF-Validator tag, branch or commit SHA to build'
         type: string
-        default: '2.0.0-dev.3.10'
+        # Upstream tag 2.0.0-dev.3.10, pinned by commit because tags can move.
+        default: 'bcd52cc4ba5f333b2999a58f67cc05ddf28b4fb1'
+
+# Least privilege by default; jobs ask for more only where needed.
+permissions:
+  contents: read
+
 jobs:
   build:
     env:
       # Read by build-cmd.sh. Pushes have no inputs, so fall back to the default.
-      GLTF_VALIDATOR_REF: ${{ inputs.gltf_validator_ref || '2.0.0-dev.3.10' }}
+      GLTF_VALIDATOR_REF: ${{ inputs.gltf_validator_ref || 'bcd52cc4ba5f333b2999a58f67cc05ddf28b4fb1' }}
     strategy:
       matrix:
         os: [windows-2022, macos-15, ubuntu-22.04]
@@ -19,11 +25,17 @@ jobs:
     continue-on-error: false
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       # glTF-Validator is not null safe and will not build with Dart 3.
-      - uses: dart-lang/setup-dart@v1
+      - uses: secondlife-3p/setup-dart@v1
         with:
           sdk: '2.19.6'
+          # setup-dart can cache the SDK in the Actions cache, but restores it
+          # without an integrity check. Downloading one fixed SDK is cheap, so
+          # keep the cache off.
+          cache: false
       - run: chmod +x build-cmd.sh
       - uses: secondlife/action-autobuild@v3
         with:
@@ -34,6 +46,8 @@ jobs:
     needs: build
     runs-on: [ubuntu-latest]
     if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write # Create the GitHub release and upload the packages.
     steps:
       - uses: secondlife/action-autobuild-release@v3
         with:
