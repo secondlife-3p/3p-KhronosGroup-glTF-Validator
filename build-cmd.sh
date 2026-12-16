@@ -82,7 +82,10 @@ esac
 # GitHub) full commit SHAs, so a shallow fetch is all we need.
 if [ ! -d "$GLTF_VALIDATOR_DIR/.git" ] ; then
     rm -rf "$GLTF_VALIDATOR_DIR"
-    git init -q "$GLTF_VALIDATOR_DIR"
+    mkdir -p "$GLTF_VALIDATOR_DIR"
+    # init from inside the directory: native Windows git does not understand
+    # msys-style paths such as /d/a/...
+    (cd "$GLTF_VALIDATOR_DIR" && git init -q)
 fi
 pushd "$GLTF_VALIDATOR_DIR"
 git remote remove origin 2>/dev/null || true
