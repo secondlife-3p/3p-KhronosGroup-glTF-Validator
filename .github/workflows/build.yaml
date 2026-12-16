@@ -45,7 +45,8 @@ jobs:
   release:
     needs: build
     runs-on: [ubuntu-latest]
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Tags follow the upstream version (e.g. 2.0.0-dev.3.10.4), with no 'v' prefix.
+    if: startsWith(github.ref, 'refs/tags/')
     permissions:
       contents: write # Create the GitHub release and upload the packages.
     steps:
