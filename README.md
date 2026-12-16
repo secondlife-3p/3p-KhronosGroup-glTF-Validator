@@ -5,8 +5,8 @@ tool that checks glTF 2.0 assets (`.gltf` / `.glb`) against the glTF
 specification and its ratified extensions. It is packaged for use by the
 Second Life viewer and simulator.
 
-`build-cmd.sh` fetches the validator source at a pinned upstream release tag and
-compiles a standalone native executable with `dart compile exe`. Each
+`build-cmd.sh` fetches the validator source at a pinned upstream release commit
+and compiles a standalone native executable with `dart compile exe`. Each
 platform builds on its own OS, so no Dart runtime is needed to run the result.
 
 ## Package contents
@@ -62,22 +62,32 @@ GLTF_VALIDATOR_REF=<full commit sha> autobuild build -A 64
 GLTF_VALIDATOR_REPO=https://github.com/<you>/glTF-Validator.git autobuild build -A 64
 ```
 
-The default is currently the upstream tag `2.0.0-dev.3.10`. To move the
-package to a new upstream release, change the default `GLTF_VALIDATOR_REF` in
-**both** `build-cmd.sh` and `.github/workflows/build.yaml`, build and test
-locally, and commit. Pin a tag or commit SHA rather than a branch so builds
-are reproducible. Upstream source is fetched shallowly into
-`glTF-Validator/`, which is git-ignored and reused between builds.
+The default is currently commit `bcd52cc4ba5f333b2999a58f67cc05ddf28b4fb1`,
+the upstream tag `2.0.0-dev.3.10`. To move the package to a new upstream
+release, change the default `GLTF_VALIDATOR_REF` in **both** `build-cmd.sh`
+and `.github/workflows/build.yaml` (two places), build and test locally, and
+commit. Pin the release's full commit SHA rather than its tag or a branch:
+tags can be moved upstream, so only a SHA makes builds reproducible. Upstream
+source is fetched shallowly into `glTF-Validator/`, which is git-ignored and
+reused between builds.
 
 ## CI and releases
 
 `.github/workflows/build.yaml` builds on `windows-2022`, `macos-15` and
 `ubuntu-22.04` on every push, installing Dart 2.19.6 with
-`dart-lang/setup-dart`. The workflow passes the upstream revision to
+`secondlife-3p/setup-dart`. The workflow passes the upstream revision to
 `build-cmd.sh` through the `GLTF_VALIDATOR_REF` environment variable; it can
 also be run manually from the Actions tab ("Run workflow") with a different
 tag, branch or SHA. Pushing a tag that starts with `v` (e.g. `v1.0.0`)
 also publishes a GitHub release with the packages from all three platforms.
+
+The workflow is locked down: the token is read-only except in the `release`
+job, which gets `contents: write`. Actions from `secondlife` and
+`secondlife-3p` are trusted and referenced by tag or branch; third-party
+actions (`actions/checkout`) are pinned to full commit SHAs, and Dependabot
+proposes updates to those pins monthly. The Dart SDK cache is turned off
+(`cache: false`): setup-dart restores a cached SDK without verifying it, and
+downloading one SDK is cheap.
 
 On macOS, the binary is codesigned when the build-secrets checkout is
 available (`build_secrets_checkout`); otherwise signing is skipped.
