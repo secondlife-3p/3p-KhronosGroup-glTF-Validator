@@ -37,7 +37,7 @@ jobs:
           # keep the cache off.
           cache: false
       - run: chmod +x build-cmd.sh
-      - uses: secondlife/action-autobuild@v3
+      - uses: secondlife/action-autobuild@v5
         with:
           addrsize: ${{ matrix.addrsize }}
           build-variables-ref: master
