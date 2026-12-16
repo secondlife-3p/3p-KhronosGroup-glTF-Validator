@@ -30,7 +30,8 @@ stage="$(pwd)/stage"
 # something else, e.g.
 #   GLTF_VALIDATOR_REF=main autobuild build
 GLTF_VALIDATOR_REPO="${GLTF_VALIDATOR_REPO:-https://github.com/KhronosGroup/glTF-Validator.git}"
-GLTF_VALIDATOR_REF="${GLTF_VALIDATOR_REF:-40a561dad1bfaee4f1adbcb3d0fb0718fdf6b200}"
+# Keep in sync with the default in .github/workflows/build.yaml.
+GLTF_VALIDATOR_REF="${GLTF_VALIDATOR_REF:-2.0.0-dev.3.10}"
 GLTF_VALIDATOR_DIR="$top/glTF-Validator"
 
 # Dart executable to use. Must be a Dart 2.x SDK (2.12 - 2.19): the validator

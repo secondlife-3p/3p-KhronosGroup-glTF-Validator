@@ -5,7 +5,7 @@ tool that checks glTF 2.0 assets (`.gltf` / `.glb`) against the glTF
 specification and its ratified extensions. It is packaged for use by the
 Second Life viewer and simulator.
 
-`build-cmd.sh` fetches the validator source at a pinned upstream commit and
+`build-cmd.sh` fetches the validator source at a pinned upstream release tag and
 compiles a standalone native executable with `dart compile exe`. Each
 platform builds on its own OS, so no Dart runtime is needed to run the result.
 
@@ -18,7 +18,7 @@ platform builds on its own OS, so no Dart runtime is needed to run the result.
 | linux64   | `bin/gltf_validator` |
 | all       | `LICENSES/gltf_validator.txt`, `LICENSES/gltf_validator_NOTICES.txt` |
 
-Package versions look like `2.0.0-dev.3.11-g40a561dad1.<build>`: the upstream
+Package versions look like `2.0.0-dev.3.10-gbcd52cc4ba.<build>`: the upstream
 `pubspec.yaml` version, the upstream commit that was built, and the autobuild
 build ID.
 
@@ -62,17 +62,21 @@ GLTF_VALIDATOR_REF=<full commit sha> autobuild build -A 64
 GLTF_VALIDATOR_REPO=https://github.com/<you>/glTF-Validator.git autobuild build -A 64
 ```
 
-To move the package to a new upstream release, change the default
-`GLTF_VALIDATOR_REF` in `build-cmd.sh` to the full commit SHA you want, build
-and test locally, and commit. Pinning a SHA (rather than a branch) keeps
-builds reproducible. Upstream source is fetched shallowly into
+The default is currently the upstream tag `2.0.0-dev.3.10`. To move the
+package to a new upstream release, change the default `GLTF_VALIDATOR_REF` in
+**both** `build-cmd.sh` and `.github/workflows/build.yaml`, build and test
+locally, and commit. Pin a tag or commit SHA rather than a branch so builds
+are reproducible. Upstream source is fetched shallowly into
 `glTF-Validator/`, which is git-ignored and reused between builds.
 
 ## CI and releases
 
 `.github/workflows/build.yaml` builds on `windows-2022`, `macos-15` and
 `ubuntu-22.04` on every push, installing Dart 2.19.6 with
-`dart-lang/setup-dart`. Pushing a tag that starts with `v` (e.g. `v1.0.0`)
+`dart-lang/setup-dart`. The workflow passes the upstream revision to
+`build-cmd.sh` through the `GLTF_VALIDATOR_REF` environment variable; it can
+also be run manually from the Actions tab ("Run workflow") with a different
+tag, branch or SHA. Pushing a tag that starts with `v` (e.g. `v1.0.0`)
 also publishes a GitHub release with the packages from all three platforms.
 
 On macOS, the binary is codesigned when the build-secrets checkout is

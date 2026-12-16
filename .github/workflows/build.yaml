@@ -1,7 +1,17 @@
 name: Build
-on: [push]
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      gltf_validator_ref:
+        description: 'KhronosGroup/glTF-Validator tag, branch or commit SHA to build'
+        type: string
+        default: '2.0.0-dev.3.10'
 jobs:
   build:
+    env:
+      # Read by build-cmd.sh. Pushes have no inputs, so fall back to the default.
+      GLTF_VALIDATOR_REF: ${{ inputs.gltf_validator_ref || '2.0.0-dev.3.10' }}
     strategy:
       matrix:
         os: [windows-2022, macos-15, ubuntu-22.04]
